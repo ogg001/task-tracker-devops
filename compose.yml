@@ -1,0 +1,36 @@
+services:
+  database:
+    image: postgres:16
+    container_name: task-tracker-db
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: tasksdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: task-tracker-backend
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgres://postgres:postgres@database:5432/tasksdb
+    ports:
+      - "4000:4000"
+    depends_on:
+      - database
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: task-tracker-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
